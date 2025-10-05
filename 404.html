@@ -3,15 +3,38 @@
   <head>
     <meta charset="utf-8"/>
     <title>404 - Redirecting…</title>
-    <meta http-equiv="refresh" content="0; url=./#%2F" />
+    <meta name="robots" content="noindex">
     <script>
-      // Try to preserve path by converting path to hash and reload index
-      (function() {
-        var path = window.location.pathname;
-        if (path && path !== '/') {
-          window.location.replace('./#' + path);
-        } else {
-          window.location.replace('./');
+      (function () {
+        try {
+          // Si ya hay un hash, no hacemos nada (evita bucles)
+          if (window.location.hash && window.location.hash.length > 1) {
+            // Si ya estamos con hash, recargamos index para que SPA lo lea
+            window.location.replace(window.location.pathname + window.location.hash);
+            return;
+          }
+
+          // Obtener la ruta que provocó el 404
+          var path = window.location.pathname || '/';
+
+          // Si estamos en la raíz, redirigir solo a index normal
+          if (path === '/' || path === '' || path.match(/^\/(index\.html)?$/i)) {
+            window.location.replace('./');
+            return;
+          }
+
+          // Normalizar: quitar la barra final si existe
+          if (path.length > 1 && path.charAt(path.length - 1) === '/') {
+            path = path.slice(0, -1);
+          }
+
+          // Construir hash-preserving URL: ./#<ruta>
+          var target = './#' + path;
+          // Reemplazar sin crear historial (replace evita botones atrás extra)
+          window.location.replace(target);
+        } catch (e) {
+          // En caso de error, enviar al index como fallback
+          try { window.location.replace('./'); } catch (_) {}
         }
       })();
     </script>
